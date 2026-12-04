@@ -1,0 +1,6 @@
+{
+  "name": "SagarRaksha",
+  "description": "Multilingual NavIC and GNSS marine cyclone warning, evacuation vehicle tracking, shelter routing, and storm news app for fishermen.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

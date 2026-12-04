@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile with full name, mobile number, compulsory primary and optional additional emergency contacts, home safe coordinates, and preferred language.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "User full name (2-80 chars)."
+        },
+        "mobileNumber": {
+          "type": "string",
+          "description": "User mobile number (8-20 chars)."
+        },
+        "emergencyContacts": {
+          "type": "array",
+          "description": "List of 1 to 10 emergency contact objects ({name, phone}); at least 1 compulsory."
+        },
+        "homeLabel": {
+          "type": "string",
+          "description": "Display label for user's saved home/safe location."
+        },
+        "homeLat": {
+          "type": "number",
+          "description": "Home safe latitude (-90 to 90)."
+        },
+        "homeLon": {
+          "type": "number",
+          "description": "Home safe longitude (-180 to 180)."
+        },
+        "languageCode": {
+          "type": "string",
+          "enum": ["en", "hi", "or", "ta", "te", "bn"],
+          "description": "Preferred UI and alert voice language."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create/update."
+        }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "mobileNumber",
+        "emergencyContacts",
+        "homeLabel",
+        "homeLat",
+        "homeLon",
+        "languageCode",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Owner-isolated user registration profile and emergency contacts."
+    }
+  }
+}

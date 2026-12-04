@@ -1,0 +1,117 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+             data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.fullName is string &&
+             data.fullName.size() >= 2 &&
+             data.fullName.size() <= 80 &&
+             data.mobileNumber is string &&
+             data.mobileNumber.size() >= 8 &&
+             data.mobileNumber.size() <= 20 &&
+             data.emergencyContacts is list &&
+             data.emergencyContacts.size() >= 1 &&
+             data.emergencyContacts.size() <= 10 &&
+             data.emergencyContacts[0] is map &&
+             data.emergencyContacts[0].keys().hasOnly(['name', 'phone']) &&
+             data.emergencyContacts[0].name is string &&
+             data.emergencyContacts[0].name.size() >= 1 &&
+             data.emergencyContacts[0].name.size() <= 80 &&
+             data.emergencyContacts[0].phone is string &&
+             data.emergencyContacts[0].phone.size() >= 7 &&
+             data.emergencyContacts[0].phone.size() <= 20 &&
+             data.homeLabel is string &&
+             data.homeLabel.size() >= 1 &&
+             data.homeLabel.size() <= 120 &&
+             data.homeLat is number &&
+             data.homeLat >= -90 &&
+             data.homeLat <= 90 &&
+             data.homeLon is number &&
+             data.homeLon >= -180 &&
+             data.homeLon <= 180 &&
+             data.languageCode is string &&
+             data.languageCode.size() <= 5 &&
+             data.languageCode in ['en', 'hi', 'or', 'ta', 'te', 'bn'] &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll([
+                         'userId',
+                         'fullName',
+                         'mobileNumber',
+                         'emergencyContacts',
+                         'homeLabel',
+                         'homeLat',
+                         'homeLon',
+                         'languageCode',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId',
+                         'fullName',
+                         'mobileNumber',
+                         'emergencyContacts',
+                         'homeLabel',
+                         'homeLat',
+                         'homeLon',
+                         'languageCode',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'fullName',
+                         'mobileNumber',
+                         'emergencyContacts',
+                         'homeLabel',
+                         'homeLat',
+                         'homeLon',
+                         'languageCode',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+  }
+}
